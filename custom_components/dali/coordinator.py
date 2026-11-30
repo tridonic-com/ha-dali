@@ -83,8 +83,13 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.storage import Store
-from homeassistant.helpers.typing import Undefined
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+try:
+    # Home Assistant 2026.12 renamed the registry "leave unchanged" sentinel.
+    from homeassistant.helpers.typing import Undefined
+except ImportError:  # HA < 2026.12 (e.g. 2026.11.x)
+    from homeassistant.helpers.typing import UNDEFINED as Undefined
 
 from .const import (
     CONF_BUS_POWER,
