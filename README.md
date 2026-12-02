@@ -17,6 +17,11 @@ DALI-USB (HID) interface (USB `17B5:0020`; see [DALI-USB (HID) interface](#dali-
 > under way; once it ships there, install it from core and remove this custom
 > repository.
 
+## Documentation
+
+For the full user guide — supported devices, configuration, entities, automation
+examples, and troubleshooting — see **[docs/dali.md](docs/dali.md)**.
+
 ## Requirements
 
 - A running Home Assistant instance (OS, Container, or Supervised recommended).
