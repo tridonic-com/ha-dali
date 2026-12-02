@@ -8,14 +8,10 @@
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/tridonic-com/ha-dali#readme)
 [![License](https://img.shields.io/github/license/tridonic-com/ha-dali)](LICENSE)
 
-Pre-release distribution of the **Tridonic DALI** Home Assistant integration for
-early testers, before it is available in Home Assistant core. It supports the
-Lunatone DALI2-USB serial dongle (USB `17B5:0201`) and the Tridonic/Lunatone
-DALI-USB (HID) interface (USB `17B5:0020`; see [DALI-USB (HID) interface](#dali-usb-hid-interface)).
-
-> This is a temporary channel. Work to integrate DALI into Home Assistant core is
-> under way; once it ships there, install it from core and remove this custom
-> repository.
+Distribution of the **Tridonic DALI** Home Assistant integration through the
+Home Assistant marketplace. It supports the Lunatone DALI2-USB serial dongle
+(USB `17B5:0201`) and the Tridonic/Lunatone DALI-USB (HID) interface
+(USB `17B5:0020`; see [DALI-USB (HID) interface](#dali-usb-hid-interface)).
 
 ## Documentation
 
