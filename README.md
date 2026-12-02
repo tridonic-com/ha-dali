@@ -75,31 +75,3 @@ the `dialout` group, then replug the dongle.
 
 HACS offers updates when a new release is published here. Update from HACS, then
 restart Home Assistant.
-
-## For maintainers
-
-The integration under `custom_components/dali/` is a generated copy of
-`homeassistant/components/dali/` from a local Home Assistant core checkout. Do
-not edit it by hand — change it in core, then re-sync:
-
-```bash
-python scripts/sync.py                 # uses ../core and ../brands, keeps version
-python scripts/sync.py --version 0.4.0 # bump the integration version
-```
-
-The sync also copies the DALI brand images (`icon.png`, `icon@2x.png`) from a
-local [home-assistant/brands](https://github.com/home-assistant/brands) checkout
-(`../brands` by default, override with `--brands-path`) into
-`custom_components/dali/brand/`, since core itself ships no brand assets. Pass
-`--skip-brands` to leave them out.
-
-Versus the core manifest, the sync applies the changes a HACS custom
-integration needs: it adds a `version` field and points `documentation` and
-`issue_tracker` at this GitHub repo (hassfest rejects the home-assistant.io URL
-for custom integrations). The `python-dali==1.0a3` and
-`dali-drivers[driver-serial]==1.0a5` PyPI pins are copied verbatim; `serialx`
-is pulled in transitively by the `driver-serial` extra. Translations
-(`translations/en.json`) are generated in the core checkout
-(`python3 -m script.translations develop --integration dali`) before syncing,
-since core does not commit them. After syncing, commit, tag with the matching
-version, and push to the GitHub remote so the Marketplace picks up the release.
