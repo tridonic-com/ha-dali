@@ -33,6 +33,7 @@ from dali.device.general_sensor import (
 )
 from dali.device.sequences import Commissioning as CommissionDevices
 from dali.exceptions import (
+    CommandError,
     DALISequenceError,
     MemoryLocationNotImplemented,
     ResponseError,
@@ -80,16 +81,14 @@ from dalidrivers.typed.serial import DriverLubaRs232
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import (
+    device_registry as dr,
+    issue_registry as ir,
+    typing as ha_typing,
+)
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-try:
-    # Home Assistant 2026.12 renamed the registry "leave unchanged" sentinel.
-    from homeassistant.helpers.typing import Undefined
-except ImportError:  # HA < 2026.12 (e.g. 2026.11.x)
-    from homeassistant.helpers.typing import UNDEFINED as Undefined
 
 from .const import (
     CONF_BUS_POWER,
@@ -113,6 +112,7 @@ from .const import (
     unaddressed_control_device_issue_id,
     unaddressed_gear_issue_id,
 )
+from .gtin_vendors import vendor_for_gtin
 from .helpers import MASK_LEVEL, DaliDriver, run_sequence
 from .lifetime import (
     BANK_4,
@@ -122,6 +122,15 @@ from .lifetime import (
     CurrentAgingRate,
     DriverHealth,
 )
+
+# HA 2026.12 renamed the registry "leave unchanged" sentinel UNDEFINED -> Undefined
+# (UNDEFINED kept as a deprecated alias). Resolve it at runtime via getattr so the
+# integration works on 2026.11+ without tripping mypy: a static import or attribute
+# access would fail attr-defined on 2026.11 (no Undefined) or deprecated on 2026.12
+# (UNDEFINED alias). The : Any keeps mypy from inferring the sentinel's Final-ness.
+Undefined: Any = getattr(ha_typing, "Undefined", None)
+if Undefined is None:
+    Undefined = getattr(ha_typing, "UNDEFINED")  # noqa: B009
 
 # LUBA "ADD DALI FRAME TO TX BUFFER" reason code for an unpowered bus.
 _BUS_VOLTAGE_ERROR_CODE = DriverLubaRs232.LubaTxError.BUS_VOLTAGE_ERROR.value
@@ -567,6 +576,11 @@ class DaliCoordinator(DataUpdateCoordinator[dict[int, DaliGearData]]):
             return
         device_registry.async_update_device(
             device.id,
+            manufacturer=(
+                vendor
+                if (vendor := vendor_for_gtin(metadata.gtin)) is not None
+                else Undefined
+            ),
             model_id=str(metadata.gtin) if metadata.gtin is not None else Undefined,
             serial_number=(
                 serial_number
@@ -681,6 +695,23 @@ class DaliCoordinator(DataUpdateCoordinator[dict[int, DaliGearData]]):
             )
         return gear
 
+    async def _query_colour_value(
+        self, gear_address: GearShort, query: QueryColourValueDTR
+    ) -> int | None:
+        """Read one DT8 colour value, leaving it unset when the gear is silent.
+
+        The library's ``QueryDT8ColourValue`` sequence reads the answer's
+        ``value`` directly, which raises on a missing or errored reply; these
+        colour readings are optional, so a dropped one must not fail the whole
+        gear refresh.
+        """
+        try:
+            return await run_sequence(
+                self.driver, QueryDT8ColourValue(gear_address, query)
+            )
+        except CommandError:
+            return None
+
     async def _query_gear_once(
         self, address: int, *, fast: bool = False, refresh_config: bool = False
     ) -> DaliGearData | None:
@@ -729,56 +760,33 @@ class DaliCoordinator(DataUpdateCoordinator[dict[int, DaliGearData]]):
                             status.colour_type_colour_temperature_Tc_active == 1
                         )
                 if supports_color_temperature:
-                    color_temp_mired = await run_sequence(
-                        self.driver,
-                        QueryDT8ColourValue(
-                            gear_address, QueryColourValueDTR.ColourTemperatureTC
-                        ),
+                    color_temp_mired = await self._query_colour_value(
+                        gear_address, QueryColourValueDTR.ColourTemperatureTC
                     )
                     # The gear only accepts values within its configured Tc
                     # limits; fall back to the physical limits when unset.
-                    color_temp_min_mired = await run_sequence(
-                        self.driver,
-                        QueryDT8ColourValue(
-                            gear_address,
-                            QueryColourValueDTR.ColourTemperatureTcCoolest,
-                        ),
+                    color_temp_min_mired = await self._query_colour_value(
+                        gear_address, QueryColourValueDTR.ColourTemperatureTcCoolest
                     )
                     if color_temp_min_mired is None:
-                        color_temp_min_mired = await run_sequence(
-                            self.driver,
-                            QueryDT8ColourValue(
-                                gear_address,
-                                QueryColourValueDTR.ColourTemperatureTcPhysicalCoolest,
-                            ),
-                        )
-                    color_temp_max_mired = await run_sequence(
-                        self.driver,
-                        QueryDT8ColourValue(
+                        color_temp_min_mired = await self._query_colour_value(
                             gear_address,
-                            QueryColourValueDTR.ColourTemperatureTcWarmest,
-                        ),
+                            QueryColourValueDTR.ColourTemperatureTcPhysicalCoolest,
+                        )
+                    color_temp_max_mired = await self._query_colour_value(
+                        gear_address, QueryColourValueDTR.ColourTemperatureTcWarmest
                     )
                     if color_temp_max_mired is None:
-                        color_temp_max_mired = await run_sequence(
-                            self.driver,
-                            QueryDT8ColourValue(
-                                gear_address,
-                                QueryColourValueDTR.ColourTemperatureTcPhysicalWarmest,
-                            ),
+                        color_temp_max_mired = await self._query_colour_value(
+                            gear_address,
+                            QueryColourValueDTR.ColourTemperatureTcPhysicalWarmest,
                         )
                 if supports_xy:
-                    x = await run_sequence(
-                        self.driver,
-                        QueryDT8ColourValue(
-                            gear_address, QueryColourValueDTR.XCoordinate
-                        ),
+                    x = await self._query_colour_value(
+                        gear_address, QueryColourValueDTR.XCoordinate
                     )
-                    y = await run_sequence(
-                        self.driver,
-                        QueryDT8ColourValue(
-                            gear_address, QueryColourValueDTR.YCoordinate
-                        ),
+                    y = await self._query_colour_value(
+                        gear_address, QueryColourValueDTR.YCoordinate
                     )
                     if isinstance(x, int) and isinstance(y, int):
                         xy_color = (x / 65535, y / 65535)
@@ -1871,6 +1879,7 @@ class DaliCoordinator(DataUpdateCoordinator[dict[int, DaliGearData]]):
                 )
             },
             name=f"{self._interface_label(title)}/{address} ({kind})",
+            manufacturer=vendor_for_gtin(data.gtin),
             model=f"{model} (address {address})",
             model_id=str(data.gtin) if data.gtin is not None else None,
             serial_number=_registry_serial_number(data),
@@ -1993,8 +2002,17 @@ def _brightness_to_dali_level(
 
 
 def _response_value(response: object) -> int | None:
-    """Return a numeric response value."""
-    value = getattr(response, "value", None)
+    """Return a numeric response value, or None when the gear did not answer.
+
+    A response's ``value`` property raises ``CommandError`` (a missing or errored
+    reply) rather than returning a sentinel, and ``getattr``'s default only
+    covers ``AttributeError``, so the exception is caught here to keep one
+    unanswered query from failing the whole refresh.
+    """
+    try:
+        value = getattr(response, "value", None)
+    except CommandError:
+        return None
     return value if isinstance(value, int) else None
 
 
@@ -2095,7 +2113,10 @@ def _level_or_mask(response: object) -> int | None:
     real stored value meaning "keep the current level", not an unreadable one,
     so it must not be discarded the way ``_response_value`` discards it.
     """
-    value = getattr(response, "value", None)
+    try:
+        value = getattr(response, "value", None)
+    except CommandError:
+        return None
     if value == "MASK":
         return MASK_LEVEL
     return value if isinstance(value, int) else None
