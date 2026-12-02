@@ -218,9 +218,8 @@ class DaliConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._device = device
                 self._title = self._hid_devices[device]
                 self._interface = INTERFACE_HID
-                # The DALI-USB can switch its bus supply, so always offer it.
-                self._offer_bus_power = True
-                return await self.async_step_bus_power()
+                # The DALI-USB (HID) has no bus power supply, so skip the step.
+                return self._create_entry(bus_power=False)
         elif user_input is not None:
             errors["base"] = "cannot_connect"
 
