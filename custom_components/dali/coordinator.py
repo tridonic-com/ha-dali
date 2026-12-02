@@ -81,16 +81,14 @@ from dalidrivers.typed.serial import DriverLubaRs232
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import device_registry as dr, issue_registry as ir
+from homeassistant.helpers import (
+    device_registry as dr,
+    issue_registry as ir,
+    typing as ha_typing,
+)
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
-
-try:
-    # Home Assistant 2026.12 renamed the registry "leave unchanged" sentinel.
-    from homeassistant.helpers.typing import Undefined
-except ImportError:  # HA < 2026.12 (e.g. 2026.11.x)
-    from homeassistant.helpers.typing import UNDEFINED as Undefined
 
 from .const import (
     CONF_BUS_POWER,
@@ -124,6 +122,15 @@ from .lifetime import (
     CurrentAgingRate,
     DriverHealth,
 )
+
+# HA 2026.12 renamed the registry "leave unchanged" sentinel UNDEFINED -> Undefined
+# (UNDEFINED kept as a deprecated alias). Resolve it at runtime via getattr so the
+# integration works on 2026.11+ without tripping mypy: a static import or attribute
+# access would fail attr-defined on 2026.11 (no Undefined) or deprecated on 2026.12
+# (UNDEFINED alias). The : Any keeps mypy from inferring the sentinel's Final-ness.
+Undefined: Any = getattr(ha_typing, "Undefined", None)
+if Undefined is None:
+    Undefined = getattr(ha_typing, "UNDEFINED")  # noqa: B009
 
 # LUBA "ADD DALI FRAME TO TX BUFFER" reason code for an unpowered bus.
 _BUS_VOLTAGE_ERROR_CODE = DriverLubaRs232.LubaTxError.BUS_VOLTAGE_ERROR.value

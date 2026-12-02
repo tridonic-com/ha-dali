@@ -7,11 +7,11 @@ from unittest.mock import patch
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components import dali
 from custom_components.dali.const import DOMAIN
 from custom_components.dali.coordinator import DaliCoordinator
 from custom_components.dali.helpers import FADE_RATE_OPTIONS, FADE_TIME_OPTIONS
 from custom_components.dali.select import SELECT_TYPES, DaliGearSelect
-from homeassistant.components import dali
 from homeassistant.components.select import (
     ATTR_OPTION,
     ATTR_OPTIONS,
