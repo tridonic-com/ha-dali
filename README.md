@@ -397,3 +397,9 @@ required: delete it from **Settings > Devices & Services**.
 
 HACS offers updates when a new release is published here. Update from HACS, then
 restart Home Assistant.
+
+## Libraries
+
+This integration drives the DALI bus through the
+[`python-dali`](https://github.com/sde1000/python-dali) library and its
+[`dali-drivers`](https://github.com/sde1000/dali-drivers) interface drivers.
