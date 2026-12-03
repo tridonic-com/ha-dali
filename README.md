@@ -39,7 +39,7 @@ assigns short addresses to new devices.
 The integration supports these DALI USB interfaces:
 
 - **Lunatone USB-DALI2** (USB ID `17B5:0201`). It connects as a serial device and is discovered automatically when you plug it in.
-- **Tridonic/Lunatone DALI-USB** (USB ID `17B5:0020`). It connects as a HID device, is supported on Linux hosts only, and needs a udev rule so that Home Assistant can access it. For details, see [DALI-USB (HID) interface](#dali-usb-hid-interface).
+- **[Tridonic/Lunatone DALI-USB](https://www.tridonic.com/en/int/product/13166)** (USB ID `17B5:0020`). It connects as a HID device, is supported on Linux hosts only, and needs a udev rule so that Home Assistant can access it. For details, see [DALI-USB (HID) interface](#dali-usb-hid-interface).
 
 On the DALI bus, the integration supports:
 
@@ -50,6 +50,17 @@ On the DALI bus, the integration supports:
 - DALI-2 input devices: pushbuttons (IEC 62386-301), occupancy sensors (IEC 62386-303), light sensors (IEC 62386-304), and general sensors (IEC 62386-306).
 
 The integration has been tested with a Lunatone USB-DALI2 interface and multiple Tridonic devices on the DALI bus.
+
+### Finding DALI products
+
+[Tridonic](https://www.tridonic.com/) offers a broad range of DALI control gear
+and devices. Use the Tridonic Product Finder to browse compatible products:
+
+- [DALI LED drivers](https://www.tridonic.com/en/int/product-finder/led-drivers?filterParams=category=PC_LED_DRIVERS%26DIMMING_INTERFACE=DALI%257CDALI%2BDT6%257CDALI%2BDT8&currentPage=1)
+- [DALI emergency lighting](https://www.tridonic.com/en/int/product-finder/emergency-lighting?filterParams=category=PC_EMERGENCY_LIGHTING%26INTERFACE=DALI%257CDALI-2&currentPage=1)
+- [DALI controls and sensors](https://www.tridonic.com/en/int/product-finder/controls-connectivity?filterParams=category=PC_CONTROLS_CONNECTIVITY%26INTERFACE=DALI-2%257CDALI&currentPage=1)
+
+Products are available from the [Tridonic eShop](https://www.tridonic.com/en/int/services/tridonic-eshop) and from Tridonic distributors.
 
 ## Unsupported devices
 
