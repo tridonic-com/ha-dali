@@ -1,4 +1,7 @@
-<img src="https://raw.githubusercontent.com/tridonic-com/ha-dali/main/icon.png" alt="Tridonic DALI" width="128" align="right" />
+<div align="center">
+<a href="https://www.tridonic.com/"><img alt="Tridonic DALI Logo" src="https://raw.githubusercontent.com/tridonic-com/ha-dali/main/icon.png" width=128></a>
+</div>
+</center>
 
 # Tridonic DALI
 
