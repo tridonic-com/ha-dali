@@ -4,8 +4,6 @@
   "categories": [
     "lighting.lighting_systems",
     "hubs_protocols.building_automation",
-    "sensors.motion_presence",
-    "sensors.temperature_humidity",
     "sensors.air_quality"
   ],
   "codeowners": [
