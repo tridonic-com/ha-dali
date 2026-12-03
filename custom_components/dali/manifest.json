@@ -3,7 +3,10 @@
   "name": "Tridonic DALI",
   "categories": [
     "lighting.lighting_systems",
-    "hubs_protocols.building_automation"
+    "hubs_protocols.building_automation",
+    "sensors.motion_presence",
+    "sensors.temperature_humidity",
+    "sensors.air_quality"
   ],
   "codeowners": [
     "@markus-becker-tridonic-com"
