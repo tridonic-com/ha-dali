@@ -17,6 +17,7 @@ PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/dali-panel.js"
 PANEL_WEBCOMPONENT = "dali-config-dashboard"
 PANEL_TITLE = "DALI"
 PANEL_ICON = "mdi:lightbulb-group"
+PANEL_DESCRIPTION = "DALI lighting bus — control gear, sensors and diagnostics"
 
 _FRONTEND_SET_UP = f"{DOMAIN}_frontend_set_up"
 
@@ -47,7 +48,9 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
                 "module_url": PANEL_MODULE_URL,
                 "embed_iframe": False,
                 "trust_external": False,
-            }
+            },
+            # Rendered as the secondary line of the Settings > Connectivity row.
+            "description": PANEL_DESCRIPTION,
         },
     }
     # config_panel_section lists the panel under Settings > Connectivity. It is
