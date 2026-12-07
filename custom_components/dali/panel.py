@@ -15,6 +15,8 @@ PANEL_URL_PATH = "dali"
 PANEL_STATIC_URL = "/dali_panel"
 PANEL_MODULE_URL = f"{PANEL_STATIC_URL}/dali-panel.js"
 PANEL_WEBCOMPONENT = "dali-config-dashboard"
+PANEL_TITLE = "DALI"
+PANEL_ICON = "mdi:lightbulb-group"
 
 _FRONTEND_SET_UP = f"{DOMAIN}_frontend_set_up"
 
@@ -34,6 +36,8 @@ async def async_setup_frontend(hass: HomeAssistant) -> None:
 
     kwargs: dict[str, Any] = {
         "frontend_url_path": PANEL_URL_PATH,
+        "sidebar_title": PANEL_TITLE,
+        "sidebar_icon": PANEL_ICON,
         "require_admin": True,
         "config_panel_domain": DOMAIN,
         "show_in_sidebar": False,
