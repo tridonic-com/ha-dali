@@ -31,6 +31,7 @@ from .coordinator import (
     raise_bus_voltage_issue,
 )
 from .helpers import DaliDriver
+from .panel import async_setup_frontend
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -102,6 +103,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: DaliConfigEntry) -> None
     coordinator.start_event_listener()
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    await async_setup_frontend(hass)
 
     # The initial refresh skips the slow memory-bank reads to keep setup fast;
     # read the deferred identification and diagnostics data in the background.
