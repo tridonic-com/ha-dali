@@ -37,6 +37,8 @@ DALI-2 sensor values. It also helps you look after the installation itself: it
 reports failing lamps and control gear, tracks operating hours and energy, and
 assigns short addresses to new devices.
 
+![The Tridonic DALI integration showing the DALI-USB interface with its discovered DALI control gear and DALI-2 control devices](docs/images/dali-integration-page.png)
+
 ## Supported devices
 
 The integration supports these DALI USB interfaces:
@@ -173,6 +175,13 @@ Configuration options:
 
 ## Supported functionality
 
+Once the integration is set up, its lights, sensors, and buttons behave like any
+other Home Assistant entities and can be placed on your dashboards. The Office
+area below combines DALI lights and a scene with emergency-gear test sensors and
+DALI-2 sensor readings.
+
+![An Office area dashboard with DALI lights, a scene, emergency-gear test sensors, and DALI-2 sensor readings](docs/images/dali-integration-room.png)
+
 ### Entities
 
 #### Binary sensors
@@ -191,6 +200,8 @@ Configuration options:
   - **Available for devices**: DALI self-contained emergency control gear
     (device type 1).
 
+  ![A self-contained emergency lighting control gear (DT1) with its test controls and emergency sensors such as battery charge and lamp times](docs/images/dali-integration-dt1.png)
+
 - **Occupancy**
   - **Description**: Reports occupancy detected by a DALI-2 occupancy/movement
     input device (IEC 62386-303).
@@ -204,6 +215,8 @@ Configuration options:
     (IEC 62386-301), such as press, release, and long-press.
   - **Available for devices**: DALI-2 control devices with a pushbutton
     instance.
+
+![A DALI-2 control device combining a push button, occupancy sensor, and light sensor, with its latest pushbutton events](docs/images/dali-integration-sensor.png)
 
 #### Lights
 
@@ -234,6 +247,10 @@ Configuration options:
   - **Available for devices**: DALI color control gear of device type 8
     (IEC 62386-209) that support xy color.
 
+![The light more-info dialog of a DT8 colour control gear, with its brightness slider and colour-temperature presets](docs/images/dali-integration-dt8.png)
+
+![The device page of a DT6/DT8 control gear, with its configuration numbers and selects (fade time, fade rate, levels) and diagnostic sensors](docs/images/dali-integration-dt6.png)
+
 #### Sensors
 
 Diagnostic sensors expose the identification data a control gear reports in its
@@ -257,6 +274,16 @@ DALI-2 input devices with sensor instances provide measurement sensors:
 sensors — **temperature**, **humidity**, **atmospheric pressure**, **CO₂**,
 **volatile organic compounds**, **air quality index**, and **sound pressure
 level** — each mapped to the matching device class and unit.
+
+![An airASPECT general-purpose sensor exposing air quality index, atmospheric pressure, CO₂, humidity, and temperature](docs/images/dali-integration-airaspect.png)
+
+![A sonuSENSE general-purpose sensor exposing the sound pressure level](docs/images/dali-integration-sonusense.png)
+
+A dashboard built from these sensor entities, with gauges for the airASPECT air
+quality and sonuSENSE sound pressure and history for the DALI-2 occupancy and
+illuminance sensors:
+
+![A sensor dashboard with gauges and history charts for the airASPECT, sonuSENSE, and occupancy/illuminance sensors](docs/images/dali-integration-dashbaord.png)
 
 #### Numbers
 
