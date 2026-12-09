@@ -11,6 +11,8 @@
   ],
   "config_flow": true,
   "dependencies": [
+    "frontend",
+    "http",
     "usb"
   ],
   "documentation": "https://github.com/tridonic-com/ha-dali",
