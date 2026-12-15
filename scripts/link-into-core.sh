@@ -43,7 +43,7 @@ fi
 cat <<EOF
 
 Next steps (run once, in the core checkout's venv):
-  pip install python-dali==1.0a3 'dali-drivers[driver-serial]==1.0a5'
+  pip install python-dali==1.0a5 'dali-drivers[driver-serial]==1.0a6'
 
 Then run the unmodified core:
   cd "$CORE" && hass -c config --debug
