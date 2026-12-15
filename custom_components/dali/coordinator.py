@@ -1426,15 +1426,10 @@ class DaliCoordinator(DataUpdateCoordinator[dict[int, DaliGearData]]):
             LOGGER.debug("Control-device autodiscover failed; retrying later")
             return
         for address, _instance in self.driver.dev_inst_map.mapping:
-            address_int = getattr(address, "address", address)
-            if address_int not in self._device_metadata and not fast:
-                metadata = await self._query_metadata(
-                    address
-                    if isinstance(address, DeviceShort)
-                    else DeviceShort(address)
-                )
-                self._device_metadata[address_int] = metadata
-                self._apply_device_metadata(address_int, metadata, input_device=True)
+            if address not in self._device_metadata and not fast:
+                metadata = await self._query_metadata(DeviceShort(address))
+                self._device_metadata[address] = metadata
+                self._apply_device_metadata(address, metadata, input_device=True)
                 self._persist_metadata()
         for address, instance, instance_type in self.device_instances:
             key = (address, instance)
